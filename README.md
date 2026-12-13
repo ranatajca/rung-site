@@ -13,3 +13,8 @@ Public site for Rung (operated by NOVAP Peptides LLC), served by GitHub Pages.
 - `assets/site.css` styles every page. The legal pages keep their generated `<main>` text unchanged inside
   `<main class="legal"><div class="legal-card">…</div></main>`, with the shared header and footer around it.
   When `build-legal.mjs` regenerates them, give its template the same wrapper, the `/assets/site.css` link and the shared footer.
+
+## Design and motion (Dec 2026 redesign)
+- Fonts (Geist, Geist Mono, Instrument Serif; SIL Open Font License, licences in `assets/fonts/`) are served from this site, so no requests go to Google or any other third party.
+- `assets/motion.js` runs the hero flow, the live "how it works" cards, the auto-playing example conversations, the rules visuals and the dashboard. It pauses off-screen and shows final states when the visitor has "reduce motion" switched on.
+- Every store, shopper and number in the animations is an illustration and is labelled as an example.
