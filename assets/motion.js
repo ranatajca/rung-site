@@ -165,6 +165,90 @@
     }, { threshold: 0.3 });
   }
 
+  /* ---------- story: ladder lights up as you scroll ---------- */
+  var stepsEl = $$(".jstep"), rungs = $$("#ladder .rung"), totEl = $("#storyTot"), shown = 0;
+  if (stepsEl.length) {
+    var setStep = function (i) {
+      stepsEl.forEach(function (s) { if (+s.dataset.i <= i) s.classList.add("on"); });
+      rungs.forEach(function (r) { var k = +r.dataset.i; r.classList.toggle("lit", k <= i); r.classList.toggle("now", k === i); });
+      var t = stepsEl.reduce(function (a, s) { return +s.dataset.i <= i ? a + (+s.dataset.v) : a; }, 0);
+      if (totEl && t !== shown) { if (RM) totEl.textContent = money(t); else count(totEl, t, 900, money); shown = t; }
+    };
+    var best = -1;
+    var sio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { var i = +e.target.dataset.i; if (i > best) { best = i; setStep(i); } } });
+    }, { rootMargin: "0px 0px -45% 0px", threshold: 0.2 });
+    stepsEl.forEach(function (s) { sio.observe(s); });
+    if (RM) setStep(3);
+  }
+
+  /* ---------- what it does: flow explorer ---------- */
+  var FLOWS = [
+    { store: "Lumen Skin", av: "#ffc9de", shopper: "Maya R.",
+      steps: [["Trigger", "Checkout left"], ["Message", "Cart reminder, in your voice"], ["Wait", "For a reply"], ["Agent", "Answers the question"], ["Checkout link", "Cart saved, one tap to finish"]],
+      msgs: [[1, "out", "Hi Maya, it’s Lumen Skin. Your vitamin C serum is still in your cart. Any questions before you check out?"], [2, "in", "How long does shipping take?"], [3, "out", "Orders ship in 1 to 2 business days. Here’s your cart, saved just as you left it."], [4, "in", "Perfect, ordering now"]],
+      res: { t: "Order #4821", p: "Vitamin C serum", d: "Placed through a Rung link", v: "$58", status: "Order placed", cls: "ok" } },
+    { store: "Northline", av: "#cfe3ff", shopper: "Dana K.",
+      steps: [["Trigger", "Cart over $150 left"], ["Message", "Signed by the founder"], ["Wait", "For a reply"], ["Agent", "Answers the question"], ["Checkout link", "Cart saved, one tap to finish"]],
+      msgs: [[1, "out", "Hi Dana, it’s Leah, founder of Northline. I saw the jacket and boots in your cart. Anything I can help with?"], [2, "in", "Do the boots run small?"], [3, "out", "They’re true to size with a roomy toe. Here’s your cart, just as you left it."], [4, "in", "Great, thanks Leah"]],
+      res: { t: "Order #2207", p: "Jacket and boots", d: "Placed through a Rung link", v: "$212", status: "Order placed", cls: "ok" } },
+    { store: "Kettle & Oat", av: "#ffd8a8", shopper: "Priya S.",
+      steps: [["Trigger", "Before they run out"], ["Offer check", "Only offers you approved"], ["Message", "Reorder reminder"], ["Checkout link", "Code applied"]],
+      msgs: [[2, "out", "Hi Priya, your oat bundle usually lasts about a month. Want your usual? There’s 10% off reorders this week."], [2, "in", "Yes please!"], [3, "out", "Here’s your link with the code applied."]],
+      res: { t: "Order #1311", p: "Oat bundle", d: "Used the RESTOCK10 code you approved", v: "$52", status: "Order placed", cls: "ok" } },
+    { store: "Tallgrass Pet Co.", av: "#d6f5c4", shopper: "Sam K.",
+      steps: [["Trigger", "Payment didn’t go through"], ["Message", "A quick heads-up"], ["Link", "Secure page to update payment"], ["Result", "Order paid"]],
+      msgs: [[1, "out", "Hi Sam, the payment for your Tallgrass order didn’t go through. Here’s a secure link to update it."], [2, "in", "Oops, new card. Done!"], [3, "out", "All set, your order is on its way."]],
+      res: { t: "Order #3390", p: "Chicken treats, 2 bags", d: "Paid through a Rung link", v: "$41", status: "Payment saved", cls: "ok" } },
+    { store: "Northline", av: "#cfe3ff", shopper: "Alex P.",
+      steps: [["Trigger", "Shopper texts a question"], ["Agent", "Answers from your product pages"], ["Checkout link", "Cart ready to go"]],
+      msgs: [[0, "in", "Do the trail pants run small? I’m usually a 32"], [1, "out", "They’re true to size, so a 32 is right. Want a cart link in grey?"], [1, "in", "Yes"], [2, "out", "Here you go, 32 in grey."]],
+      res: { t: "Order #2231", p: "Trail pants, grey, 32", d: "Placed through a Rung link", v: "$96", status: "Order placed", cls: "ok" } },
+    { store: "Tallgrass Pet Co.", av: "#d6f5c4", shopper: "Chris T.",
+      steps: [["Trigger", "Shopper texts a question"], ["Check", "Health, refund or sensitive topic"], ["Hand-off", "Straight to your team"]],
+      msgs: [[0, "in", "My dog got an upset stomach after the new treats. What should I do?"], [1, "out", "I’m sorry to hear that. I’m passing this to our team right now so a person can help."], [2, "evt", "→ Sent to the Tallgrass team"]],
+      res: { t: "Handed to your team", p: "Health question", d: "A person on your team replies", v: "", status: "With your team", cls: "hand" } }
+  ];
+  var fx = $("#fx");
+  if (fx) {
+    var ftabs = $$(".ftab", fx), fth = $("#fxThread"), fst = $("#fxSteps"), fres = $("#fxRes"), ftok = 0, fxVis = false;
+    var setStatus = function (txt, cls) { var e = $("#fxStatus"); e.className = "st " + cls; e.innerHTML = "<i></i>" + txt; };
+    var renderSteps = function (f) { fst.innerHTML = f.steps.map(function (x) { return '<div class="fst"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join(""); return $$(".fst", fst); };
+    var markStep = function (els, k) { els.forEach(function (e, j) { e.classList.toggle("done", j < k); e.classList.toggle("cur", j === k); }); };
+    var showRes = function (f) {
+      $("#fxResT").textContent = f.res.t; $("#fxResS").textContent = f.store; $("#fxResP").textContent = f.res.p; $("#fxResD").textContent = f.res.d; $("#fxResV").textContent = f.res.v;
+      $("#fxSw").style.background = "linear-gradient(135deg," + f.av + ",#eef3ff)"; fres.classList.add("show"); setStatus(f.res.status, f.res.cls);
+    };
+    async function runFlow(i) {
+      var my = ++ftok, f = FLOWS[i];
+      ftabs.forEach(function (t, k) { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      $("#fxName").textContent = $("#fxFlow").textContent = ftabs[i].textContent;
+      $("#fxStore").textContent = f.store; var av = $("#fxAv"); av.textContent = f.store[0]; av.style.background = f.av;
+      $("#fxShopper").textContent = f.shopper; $("#fxReplies").textContent = "0"; setStatus("Running", "run");
+      fres.classList.remove("show"); fth.innerHTML = "";
+      var els = renderSteps(f), replies = 0;
+      var add = function (cls, txt) { var d = document.createElement("div"); d.className = "b " + cls; d.textContent = txt; fth.appendChild(d); };
+      if (RM) { f.msgs.forEach(function (m) { add(m[1], m[2]); }); markStep(els, els.length); showRes(f); return; }
+      markStep(els, 0); await wait(900); if (my !== ftok) return;
+      for (var k = 0; k < f.msgs.length; k++) {
+        var m = f.msgs[k];
+        while (!fxVis || document.hidden) { await wait(300); if (my !== ftok) return; }
+        markStep(els, m[0]);
+        if (m[1] === "out") { var ty = document.createElement("div"); ty.className = "typing"; ty.innerHTML = "<span></span><span></span><span></span>"; fth.appendChild(ty); await wait(800 + m[2].length * 7); if (my !== ftok) return; ty.remove(); }
+        else await wait(600);
+        if (my !== ftok) return;
+        add(m[1], m[2]); if (m[1] === "in") { replies++; $("#fxReplies").textContent = replies; }
+        await wait(900 + m[2].length * 14); if (my !== ftok) return;
+      }
+      markStep(els, els.length); showRes(f);
+      await wait(4200);
+      if (my === ftok) runFlow((i + 1) % FLOWS.length);
+    }
+    ftabs.forEach(function (t, k) { t.addEventListener("click", function () { runFlow(k); }); });
+    new IntersectionObserver(function (es) { es.forEach(function (e) { fxVis = e.isIntersecting; }); }, { threshold: 0.2 }).observe(fx);
+    if (RM) runFlow(0); else whenVisible(fx, function () { runFlow(0); }, { threshold: 0.3 });
+  }
+
   /* ---------- rules visuals ---------- */
   var stopv = $("#stopv");
   loopCard(stopv, async function (instant) {
