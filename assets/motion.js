@@ -133,67 +133,36 @@
     await wait(3200);
   });
 
-  /* ---------- plays: tabs + phone thread ---------- */
-  var PLAYS = [
-    { store: "Kettle & Oat", kind: "Food & drink", av: "#ffd8a8", msgs: [
-      ["sys", "Checkout left 40 minutes ago"],
-      ["out", "Hi Jordan, it’s Kettle & Oat. Your oat bundle is still in your cart. Anything I can help with before you check out?"],
-      ["in", "Does the subscription lock me in?"],
-      ["out", "Not at all. You can pause or cancel any time from your account. Want me to send your cart back over?"],
-      ["in", "Yes please"],
-      ["out", "Here it is, saved just as you left it. Tap to finish checking out."],
-      ["evt", "<i>✓</i> Order placed through a Rung link"] ] },
-    { store: "Lumen Skin", kind: "Beauty", av: "#ffc9de", msgs: [
-      ["sys", "Day 26 since last order"],
-      ["out", "Hi Priya, Lumen Skin here. Your vitamin C serum usually lasts about a month. Want me to set another one aside?"],
-      ["in", "Oh good timing, I’m nearly out"],
-      ["out", "This week there’s 10% off reorders. Here’s your link with the code already applied."],
-      ["in", "Done, thank you!"],
-      ["evt", "<i>✓</i> Reorder placed with a discount you approved"] ] },
-    { store: "Northline Apparel", kind: "Apparel", av: "#cfe3ff", msgs: [
-      ["in", "Do the trail pants run small? I’m usually a 32"],
-      ["out", "They’re true to size with a slim leg, so a 32 is the one to go for. Want me to add them to your cart in black?"],
-      ["in", "Grey actually. And how fast is shipping?"],
-      ["out", "Grey it is. Orders ship in 1 to 2 business days. Here’s your cart with the 32 in grey ready to go."],
-      ["evt", "<i>✓</i> Order placed through a Rung link"] ] },
-    { store: "Tallgrass Pet Co.", kind: "Pets", av: "#d6f5c4", msgs: [
-      ["in", "My dog got an upset stomach after the new chicken treats. What should I do?"],
-      ["out", "I’m sorry to hear that. I’m passing this to our team right now so a person can help. If your dog seems unwell, please call your vet."],
-      ["evt", "→ Handed to the Tallgrass team. Rung stays quiet on this thread."],
-      ["in", "Thank you"] ] }
+  /* ---------- how it talks: one example thread, typed out on a loop ---------- */
+  var TALK = [
+    ["sys", "Checkout left 30 minutes ago"],
+    ["out", "Hi Priya, it’s Lumen Skin. Your vitamin C serum is still in your cart. Any questions before you check out?"],
+    ["in", "How long does shipping take?"],
+    ["out", "Orders ship in 1 to 2 business days. Here’s your cart, saved just as you left it."],
+    ["in", "Perfect, ordering now"],
+    ["evt", "<i>✓</i> Order placed through a Rung link"]
   ];
-  var tabsEl = $("#tabs"), thread = $("#thread");
-  if (tabsEl && thread) {
-    var tabs = $$(".tab", tabsEl), cur = -1, token = 0, playsVisible = false, userPicked = false;
-    var setHead = function (p) { $("#phStore").textContent = p.store; $("#phKind").textContent = p.kind + " · example store"; var a = $("#phAv"); a.textContent = p.store[0]; a.style.background = p.av; };
-    var add = function (cls, html) { var d = document.createElement("div"); d.className = "b " + cls; d.innerHTML = html; thread.appendChild(d); while (thread.children.length > 9) thread.removeChild(thread.firstChild); return d; };
-    var typing = function (dir) { var d = document.createElement("div"); d.className = "typing" + (dir === "in" ? " in" : ""); d.innerHTML = "<span></span><span></span><span></span>"; thread.appendChild(d); return d; };
-    var duration = function (p) { return p.msgs.reduce(function (s, m) { return s + (m[0] === "out" || m[0] === "in" ? 1400 + m[1].length * 14 : 900); }, 0) + 2600; };
-    async function play(i) {
-      var my = ++token, p = PLAYS[i];
-      cur = i;
-      tabs.forEach(function (t, k) { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i ? "true" : "false"); });
-      tabs[i].style.setProperty("--dur", duration(p) + "ms");
-      var pr = tabs[i].querySelector(".prog"); pr.style.animation = "none"; void pr.offsetWidth; pr.style.animation = "";
-      setHead(p); thread.innerHTML = "";
-      if (RM) { p.msgs.forEach(function (m) { add(m[0], m[1]); }); return; }
-      for (var k = 0; k < p.msgs.length; k++) {
-        var m = p.msgs[k];
-        while (!playsVisible || document.hidden) { tabsEl.classList.add("paused"); await wait(300); if (my !== token) return; }
-        tabsEl.classList.remove("paused");
-        if (m[0] === "out" || m[0] === "in") {
-          var ty = typing(m[0]); await wait(700 + m[1].length * 9); if (my !== token) return; ty.remove();
-          add(m[0], m[1]); await wait(700 + m[1].length * 5);
-        } else { add(m[0], m[1]); await wait(900); }
-        if (my !== token) return;
+  var thread = $("#thread");
+  if (thread) {
+    var add = function (cls, html) { var d = document.createElement("div"); d.className = "b " + cls; d.innerHTML = html; thread.appendChild(d); return d; };
+    if (RM) { TALK.forEach(function (m) { add(m[0], m[1]); }); }
+    else whenVisible(thread, async function (visible) {
+      while (true) {
+        thread.innerHTML = "";
+        for (var k = 0; k < TALK.length; k++) {
+          var m = TALK[k];
+          while (!visible() || document.hidden) await wait(300);
+          if (m[0] === "out") {
+            var ty = document.createElement("div"); ty.className = "typing"; ty.innerHTML = "<span></span><span></span><span></span>";
+            thread.appendChild(ty); await wait(900 + m[1].length * 8); ty.remove();
+            add("out", m[1]); await wait(1100 + m[1].length * 18);
+          } else if (m[0] === "in") { await wait(500); add("in", m[1]); await wait(1300); }
+          else { add(m[0], m[1]); await wait(1000); }
+        }
+        await wait(4200);
+        thread.classList.add("fadeout"); await wait(600); thread.classList.remove("fadeout");
       }
-      await wait(2200);
-      if (my === token && !userPicked) play((i + 1) % PLAYS.length);
-      else if (my === token) { userPicked = false; play((i + 1) % PLAYS.length); }
-    }
-    tabs.forEach(function (t, k) { t.addEventListener("click", function () { userPicked = true; play(k); }); });
-    whenVisible($("#plays"), function () { play(0); }, { threshold: 0.3 });
-    new IntersectionObserver(function (es) { es.forEach(function (e) { playsVisible = e.isIntersecting; }); }, { threshold: 0.2 }).observe($("#plays"));
+    }, { threshold: 0.3 });
   }
 
   /* ---------- rules visuals ---------- */
@@ -202,27 +171,9 @@
     var b = $$(".b", stopv);
     if (instant) { b.forEach(function (x) { x.classList.add("show"); }); return; }
     b.forEach(function (x) { x.classList.remove("show"); });
-    for (var i = 0; i < b.length; i++) { await wait(i ? 1100 : 500); b[i].classList.add("show"); }
-    await wait(3000);
+    for (var i = 0; i < b.length; i++) { await wait(i ? 1300 : 700); b[i].classList.add("show"); }
+    await wait(3600);
   });
-  var meter = $("#meter");
-  loopCard(meter, async function (instant) {
-    var bar = $("i", meter), lab = $("#meterN"), steps = [1, 2, 3];
-    if (instant) { bar.style.width = "100%"; lab.textContent = "3 of 3"; return; }
-    bar.style.width = "0"; lab.textContent = "0 of 3"; await wait(600);
-    for (var i = 0; i < steps.length; i++) { await wait(1000); bar.style.width = (steps[i] / 3 * 100) + "%"; lab.textContent = steps[i] + " of 3"; }
-    await wait(700); $("#meterHold").textContent = "Next text waits until next week";
-    await wait(2600); $("#meterHold").textContent = "Texts this week";
-  });
-  var chk = $("#chk");
-  loopCard(chk, async function (instant) {
-    var r = $$("div", chk);
-    if (instant) { r.forEach(function (x) { x.classList.add("show"); }); return; }
-    r.forEach(function (x) { x.classList.remove("show"); });
-    for (var i = 0; i < r.length; i++) { await wait(700); r[i].classList.add("show"); }
-    await wait(3000);
-  });
-
   /* ---------- dashboard ---------- */
   var dash = $("#dash");
   if (dash) {

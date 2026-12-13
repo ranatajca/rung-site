@@ -4,5 +4,5 @@
 window.RUNG = {
   APP_URL: "https://APP-URL-TBD",        // Rung backend, e.g. https://app.example.com (no trailing slash)
   STRIPE_PUBLISHABLE_KEY: "pk_test_TBD", // Stripe publishable key only, never a secret key
-  FREE_START_TEXT: "Your first orders through Rung are free. Exact amount to be confirmed." // placeholder until pricing is final
+  FREE_ALLOWANCE: ""                     // free fees for new stores, e.g. "$100". Leave empty to hide that line on /start
 };
