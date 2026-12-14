@@ -76,7 +76,7 @@ export function FlowsScreen(props: FlowsScreenProps) {
 
       <FlowCard title="VIP recovery" description="Big carts get a personal note signed by the founder." enabled={draft.vip_checkout_recovery.enabled} onToggle={(on) => set("vip_checkout_recovery", { enabled: on })} stats={st("vip_checkout_recovery")}>
         <s-grid gridTemplateColumns="repeat(auto-fit, minmax(180px, 1fr))" gap="base">
-          <s-money-field label="Carts over" value={String(draft.vip_checkout_recovery.thresholdCents / 100)} disabled={!draft.vip_checkout_recovery.enabled} onInput={(e) => set("vip_checkout_recovery", { thresholdCents: Math.round(num(e) * 100) })} />
+          <s-money-field currencyCode="USD" label="Carts over" value={String(draft.vip_checkout_recovery.thresholdCents / 100)} disabled={!draft.vip_checkout_recovery.enabled} onInput={(e) => set("vip_checkout_recovery", { thresholdCents: Math.round(num(e) * 100) })} />
           <s-number-field label="Wait for a reply" suffix="hours" min={1} value={String(draft.vip_checkout_recovery.replyWaitHours)} disabled={!draft.vip_checkout_recovery.enabled} onInput={(e) => set("vip_checkout_recovery", { replyWaitHours: num(e) })} />
         </s-grid>
       </FlowCard>

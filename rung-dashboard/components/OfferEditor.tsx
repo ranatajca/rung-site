@@ -69,10 +69,10 @@ export function OfferEditor({ id, offer, products, open, onClose, onSave }: Offe
           <s-number-field label="Percent off" suffix="%" min={1} max={100} value={String(draft.percentOff ?? "")} onInput={(e) => set({ percentOff: Number(fieldValue(e)) || undefined })} />
         ) : null}
         {kind === "amount" ? (
-          <s-money-field label="Amount off" value={draft.amountOffCents ? String(draft.amountOffCents / 100) : ""} onInput={(e) => set({ amountOffCents: Math.round(Number(fieldValue(e)) * 100) || undefined })} />
+          <s-money-field currencyCode="USD" label="Amount off" value={draft.amountOffCents ? String(draft.amountOffCents / 100) : ""} onInput={(e) => set({ amountOffCents: Math.round(Number(fieldValue(e)) * 100) || undefined })} />
         ) : null}
         <s-grid gridTemplateColumns="1fr 1fr" gap="base">
-          <s-money-field label="Minimum subtotal" details="Leave empty for no minimum" value={draft.minSubtotalCents ? String(draft.minSubtotalCents / 100) : ""} onInput={(e) => set({ minSubtotalCents: Math.round(Number(fieldValue(e)) * 100) || undefined })} />
+          <s-money-field currencyCode="USD" label="Minimum subtotal" details="Leave empty for no minimum" value={draft.minSubtotalCents ? String(draft.minSubtotalCents / 100) : ""} onInput={(e) => set({ minSubtotalCents: Math.round(Number(fieldValue(e)) * 100) || undefined })} />
           <s-number-field label="Expires after" suffix="hours" min={1} value={String(draft.expiryHours)} onInput={(e) => set({ expiryHours: Number(fieldValue(e)) || 1 })} />
         </s-grid>
         <s-choice-list

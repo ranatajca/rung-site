@@ -37,8 +37,8 @@ export function Thread({ messages, timezone, highlightMessageId }: ThreadProps) 
                 <s-box
                   padding="small-100 base"
                   borderRadius="large-100"
-                  background={mine ? "strong" : "subdued"}
-                  border={highlightMessageId === m.id ? "base strong" : "none"}
+                  background={mine ? "strong" : "base"}
+                  border={highlightMessageId === m.id ? "base strong" : mine ? "none" : "base"}
                 >
                   <s-paragraph>{m.body}</s-paragraph>
                 </s-box>

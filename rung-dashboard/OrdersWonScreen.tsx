@@ -55,16 +55,16 @@ export function OrdersWonScreen(props: OrdersWonScreenProps) {
           <s-table-body>
             {rows.map((o) => (
               <s-table-row key={o.id}>
-                <s-table-cell><s-link href={o.adminUrl} target="_top">{o.name}</s-link></s-table-cell>
+                <s-table-cell>
+                  <s-stack direction="inline" gap="small-200" alignItems="center">
+                    <s-link href={o.adminUrl} target="_top">{o.name}</s-link>
+                    {o.creditCents > 0 ? <s-badge tone="warning">Refunded</s-badge> : null}
+                  </s-stack>
+                </s-table-cell>
                 <s-table-cell>{o.customerName}</s-table-cell>
                 <s-table-cell>{money(o.totalCents)}</s-table-cell>
                 <s-table-cell>
-                  {o.creditCents > 0 ? (
-                    <s-stack gap="small-300">
-                      <s-text>{money(o.feeCents)}</s-text>
-                      <s-badge tone="success">{`Refunded · ${money(o.creditCents)} credited`}</s-badge>
-                    </s-stack>
-                  ) : money(o.feeCents)}
+                  {o.creditCents > 0 ? `${money(o.feeCents)}, ${money(o.creditCents)} credited` : money(o.feeCents)}
                 </s-table-cell>
                 <s-table-cell>{dateOnly(o.at, tz)}</s-table-cell>
                 <s-table-cell>{flowLabel(o.flow)}</s-table-cell>

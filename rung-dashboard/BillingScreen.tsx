@@ -52,7 +52,7 @@ export function BillingScreen(props: BillingScreenProps) {
             <s-table-header>Receipt</s-table-header>
           </s-table-header-row>
           <s-table-body>
-            {(b?.charges ?? []).map((c) => (
+            {[...(b?.charges ?? [])].sort((x, y) => y.at.localeCompare(x.at)).map((c) => (
               <s-table-row key={c.id}>
                 <s-table-cell>{dateOnly(c.at, tz)}</s-table-cell>
                 <s-table-cell>{c.orders}</s-table-cell>
@@ -76,7 +76,7 @@ export function BillingScreen(props: BillingScreenProps) {
             <s-table-header format="currency">Credit</s-table-header>
           </s-table-header-row>
           <s-table-body>
-            {(b?.ledger ?? []).map((l) => (
+            {[...(b?.ledger ?? [])].sort((x, y) => y.at.localeCompare(x.at)).map((l) => (
               <s-table-row key={l.orderName}>
                 <s-table-cell><s-link onClick={() => onOpenOrder?.(l.orderName)}>{l.orderName}</s-link></s-table-cell>
                 <s-table-cell>{dateOnly(l.at, tz)}</s-table-cell>
