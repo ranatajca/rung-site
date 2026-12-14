@@ -1,6 +1,6 @@
 // Preview harness: renders every screen with the mocks so the owner can click through in a browser.
 // Not part of the app. Callbacks are simulated with a short delay so pending states are visible.
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { BrandVoice, FlowSettings, Message, Offer, Settings, Shop } from "../types";
 import {
@@ -66,6 +66,11 @@ function App() {
   const [voice, setVoice] = useState<BrandVoice>(mockVoice);
   const [settings, setSettings] = useState<Settings>(mockSettings);
 
+  useEffect(() => {
+    const onHash = () => setScreen((location.hash.slice(1) as ScreenId) || "home");
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const go = useCallback((id: ScreenId) => { setScreen(id); location.hash = id; window.scrollTo(0, 0); }, []);
   const navigate = useCallback((path: string) => {
     const p = path.split(/[?#]/)[0].replace("/", "") || "home";

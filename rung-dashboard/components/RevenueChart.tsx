@@ -42,7 +42,7 @@ export function RevenueChart({ daily, height = 180 }: RevenueChartProps) {
       {hasTarget ? <path d={targetPath} fill="none" stroke="#616161" strokeWidth={1.5} strokeDasharray="5 5" /> : null}
       {[0, Math.floor(daily.length / 2), daily.length - 1].map((i) =>
         daily[i] ? (
-          <text key={i} x={padL + i * bw + bw / 2} y={height - 6} textAnchor="middle" fontSize="11" fill="#616161">
+          <text key={i} x={i === daily.length - 1 ? w - 2 : padL + i * bw + bw / 2} y={height - 6} textAnchor={i === daily.length - 1 ? "end" : i === 0 ? "start" : "middle"} fontSize="11" fill="#616161">
             {new Date(daily[i].date + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
           </text>
         ) : null,
