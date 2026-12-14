@@ -111,10 +111,14 @@ export function ConversationsScreen(props: ConversationsScreenProps) {
           ) : (
             <s-stack gap="base">
               {selected.status === "needs_person" ? (
-                <s-banner tone="critical" heading={`A person is needed: ${selected.handoffReason ?? "Rung handed this over"}`}>
-                  Rung has stopped replying in this conversation until someone on your team takes over.
-                  <s-button slot="secondary-actions" variant="primary" loading={isPending("take")} disabled={isPending("take")} onClick={() => run("take", () => onTakeOver(selected.id))}>Take over</s-button>
-                </s-banner>
+                <s-stack gap="small">
+                  <s-banner tone="critical" heading={`A person is needed: ${selected.handoffReason ?? "Rung handed this over"}`}>
+                    Rung has stopped replying in this conversation until someone on your team takes over.
+                  </s-banner>
+                  <s-stack direction="inline" justifyContent="end">
+                    <s-button variant="primary" loading={isPending("take")} disabled={isPending("take")} onClick={() => run("take", () => onTakeOver(selected.id))}>Take over</s-button>
+                  </s-stack>
+                </s-stack>
               ) : null}
               {selected.status === "opted_out" ? (
                 <s-banner tone="warning" heading="This shopper opted out">Rung won't send them any more messages.</s-banner>
