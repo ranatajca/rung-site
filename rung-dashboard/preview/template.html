@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Rung dashboard preview</title>
+<!-- Polaris web components, the same library Shopify admin loads for embedded apps. -->
+<script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
+<style>
+  body { margin: 0; background: #f1f1f1; }
+  #nopolaris { display: none; font: 14px/1.5 system-ui, sans-serif; padding: 24px; }
+</style>
+</head>
+<body>
+<div id="nopolaris">Polaris didn't load. This preview needs an internet connection to load Shopify's components from cdn.shopify.com.</div>
+<div id="root"></div>
+<script>
+setTimeout(function () { if (!customElements.get("s-page")) document.getElementById("nopolaris").style.display = "block"; }, 4000);
+</script>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
