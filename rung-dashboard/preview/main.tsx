@@ -18,6 +18,8 @@ import { CustomersScreen } from "../CustomersScreen";
 import { BillingScreen } from "../BillingScreen";
 import { SettingsScreen } from "../SettingsScreen";
 import { SetupScreen } from "../SetupScreen";
+import { FONT, RUNG, eyebrow } from "../components/brand";
+import { RungIllustration } from "../components/EmptyState";
 
 type ScreenId = "setup" | "home" | "approvals" | "conversations" | "orders" | "offers" | "flows" | "voice" | "customers" | "billing" | "settings";
 const NAV: { id: ScreenId; label: string }[] = [
@@ -129,34 +131,61 @@ function App() {
     }
   }, [screen, shop, loading, e, pending, offers, convs, threads, selectedConv, highlight, flows, voice, settings]);
 
+  const needs = convs.filter((c) => c.status === "needs_person").length;
+  const countFor = (id: ScreenId) => (id === "approvals" ? pending.length : id === "conversations" ? needs : 0);
+  const toggles: { label: string; on: boolean; set: (v: boolean) => void }[] = [
+    { label: "Loading", on: loading, set: setLoading },
+    { label: "Empty data", on: empty, set: setEmpty },
+    { label: "Paused", on: shop.status === "paused", set: (v) => setShop((s) => ({ ...s, status: v ? "paused" : "active" })) },
+    { label: "Payment failed", on: shop.billingStatus === "past_due", set: (v) => setShop((s) => ({ ...s, billingStatus: v ? "past_due" : "ok" })) },
+    { label: "Pilot approvals", on: shop.pilotApprovalRemaining > 0, set: (v) => setShop((s) => ({ ...s, pilotApprovalRemaining: v ? 6 : 0 })) },
+    { label: "Monthly target", on: shop.monthlyTargetCents != null, set: (v) => setShop((s) => ({ ...s, monthlyTargetCents: v ? 1200000 : null })) },
+  ];
+
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", minHeight: "100vh" }}>
-      <aside style={{ borderRight: "1px solid #e3e3e3", background: "#fff", padding: "16px 12px", position: "sticky", top: 0, height: "100vh", overflow: "auto" }}>
-        <s-stack gap="base">
-          <s-stack gap="small-300">
-            <s-heading>Rung</s-heading>
-            <s-text color="subdued">Dashboard preview · mock data</s-text>
-          </s-stack>
-          <s-stack gap="small-300">
-            {NAV.map((n) => (
-              <s-button key={n.id} variant={screen === n.id ? "secondary" : "tertiary"} inlineSize="fill" onClick={() => go(n.id)}>
-                {n.id === "approvals" && pending.length ? `${n.label} (${pending.length})` : n.id === "conversations" ? `${n.label} (${convs.filter((c) => c.status === "needs_person").length})` : n.label}
-              </s-button>
-            ))}
-          </s-stack>
-          <s-divider />
-          <s-stack gap="small">
-            <s-text type="strong">Preview states</s-text>
-            <s-checkbox label="Loading" checked={loading} onChange={(ev) => setLoading((ev.currentTarget as unknown as { checked: boolean }).checked)} />
-            <s-checkbox label="Empty data" checked={empty} onChange={(ev) => setEmpty((ev.currentTarget as unknown as { checked: boolean }).checked)} />
-            <s-checkbox label="Paused banner" checked={shop.status === "paused"} onChange={(ev) => setShop((s) => ({ ...s, status: (ev.currentTarget as unknown as { checked: boolean }).checked ? "paused" : "active" }))} />
-            <s-checkbox label="Payment failed banner" checked={shop.billingStatus === "past_due"} onChange={(ev) => setShop((s) => ({ ...s, billingStatus: (ev.currentTarget as unknown as { checked: boolean }).checked ? "past_due" : "ok" }))} />
-            <s-checkbox label="Pilot approvals banner" checked={shop.pilotApprovalRemaining > 0} onChange={(ev) => setShop((s) => ({ ...s, pilotApprovalRemaining: (ev.currentTarget as unknown as { checked: boolean }).checked ? 6 : 0 }))} />
-            <s-checkbox label="Monthly target set" checked={shop.monthlyTargetCents != null} onChange={(ev) => setShop((s) => ({ ...s, monthlyTargetCents: (ev.currentTarget as unknown as { checked: boolean }).checked ? 1200000 : null }))} />
-          </s-stack>
-        </s-stack>
+    <div className="shell">
+      <aside className="side">
+        <div className="brand">
+          <RungIllustration size={30} />
+          <div>
+            <div style={{ fontWeight: 600, fontSize: 17, letterSpacing: "-0.02em" }}>Rung</div>
+            <div style={{ ...eyebrow, fontSize: 9.5, lineHeight: "12px" }}>Merchant dashboard</div>
+          </div>
+        </div>
+        <nav className="nav">
+          {NAV.map((n) => (
+            <button key={n.id} className={screen === n.id ? "on" : ""} onClick={() => go(n.id)}>
+              <span>{n.label}</span>
+              {countFor(n.id) ? <em>{countFor(n.id)}</em> : null}
+            </button>
+          ))}
+        </nav>
+        <div className="states">
+          <div style={{ ...eyebrow, marginBottom: 8 }}>Preview states</div>
+          {toggles.map((t) => (
+            <label key={t.label} className="tog">
+              <span>{t.label}</span>
+              <input type="checkbox" checked={t.on} onChange={(ev) => t.set(ev.currentTarget.checked)} />
+              <i aria-hidden="true" />
+            </label>
+          ))}
+        </div>
+        <div className="foot">Mock data · fictional store</div>
       </aside>
-      <main style={{ minWidth: 0 }}>{content}</main>
+      <div style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
+        <header className="top">
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span className="store">KO</span>
+            <span style={{ fontWeight: 600 }}>{shop.name}</span>
+            <span style={{ color: RUNG.muted }}>/</span>
+            <span style={{ color: RUNG.muted }}>Rung</span>
+          </div>
+          <span className={`live ${shop.status === "paused" ? "paused" : ""}`}>
+            <i />{shop.status === "paused" ? "Paused" : "Live"}
+          </span>
+        </header>
+        <main style={{ minWidth: 0, fontFamily: FONT.sans }}>{content}</main>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,8 @@
 import type { Billing } from "./types";
 import { dateOnly, money } from "./format";
 import { ScreenFrame, type ScreenBaseProps } from "./components/ScreenFrame";
-import { StatTile } from "./components/StatTile";
+import { StatGrid, StatTile, StatTileSkeletons } from "./components/StatTile";
 import { EmptyState } from "./components/EmptyState";
-import { SkeletonTiles } from "./components/Skeleton";
 import { usePending } from "./components/usePending";
 
 export interface BillingScreenProps extends ScreenBaseProps {
@@ -27,19 +26,14 @@ export function BillingScreen(props: BillingScreenProps) {
   return (
     <ScreenFrame base={props} heading="Billing">
       <s-paragraph>You pay one third of each order Rung brings in. Nothing else.</s-paragraph>
-      {loading || !b ? <SkeletonTiles count={4} /> : (
-        <s-grid gridTemplateColumns="repeat(auto-fit, minmax(180px, 1fr))" gap="base">
-          <s-section>
-            <s-stack gap="small-200">
-              <s-text color="subdued">Card on file</s-text>
-              <s-heading fontSize="large-100">{b.card ? `${b.card.brand} •••• ${b.card.last4}` : "No card"}</s-heading>
-              <s-button variant="tertiary" loading={isPending("card")} disabled={isPending("card")} onClick={() => run("card", onUpdateCard)}>{b.card ? "Update" : "Add card"}</s-button>
-            </s-stack>
-          </s-section>
-          <StatTile label="Free allowance left" value={money(b.freeAllowanceLeftCents)} />
-          <StatTile label="Fees this month" value={money(b.feesThisMonthCents)} />
-          <StatTile label="Next charge" value={b.nextChargeAt ? dateOnly(b.nextChargeAt, tz) : "None scheduled"} />
-        </s-grid>
+      {loading || !b ? <StatTileSkeletons count={4} /> : (
+        <StatGrid min={180}>
+          <StatTile accent="ink" label="Card on file" value={b.card ? `${b.card.brand} •••• ${b.card.last4}` : "No card"}
+            action={<s-button variant="tertiary" loading={isPending("card")} disabled={isPending("card")} onClick={() => run("card", onUpdateCard)}>{b.card ? "Update" : "Add card"}</s-button>} />
+          <StatTile accent="lime" label="Free allowance left" value={money(b.freeAllowanceLeftCents)} />
+          <StatTile accent="blue" label="Fees this month" value={money(b.feesThisMonthCents)} />
+          <StatTile accent="blue" label="Next charge" value={b.nextChargeAt ? dateOnly(b.nextChargeAt, tz) : "None scheduled"} />
+        </StatGrid>
       )}
 
       <s-section heading="Charges" padding="none">

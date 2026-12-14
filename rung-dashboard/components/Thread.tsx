@@ -1,6 +1,7 @@
 import type { Message } from "../types";
 import { money, timeOnly, dateTime } from "../format";
 import { DELIVERY_LABEL } from "./StatusBadge";
+import { FONT, RUNG } from "./brand";
 
 export interface ThreadProps {
   messages: Message[];
@@ -34,14 +35,23 @@ export function Thread({ messages, timezone, highlightMessageId }: ThreadProps) 
             ) : null}
             <div style={{ display: "flex", justifyContent: mine ? "flex-end" : "flex-start" }}>
               <div style={{ maxWidth: "75%" }}>
-                <s-box
-                  padding="small-100 base"
-                  borderRadius="large-100"
-                  background={mine ? "strong" : "base"}
-                  border={highlightMessageId === m.id ? "base strong" : mine ? "none" : "base"}
+                <div
+                  style={{
+                    padding: "10px 14px",
+                    fontFamily: FONT.sans,
+                    fontSize: 14,
+                    lineHeight: "20px",
+                    whiteSpace: "pre-wrap",
+                    borderRadius: mine ? "18px 18px 6px 18px" : "18px 18px 18px 6px",
+                    background: mine ? (failed ? "#fdecea" : RUNG.blue) : "#f1f3f7",
+                    color: mine ? (failed ? RUNG.err : "#fff") : RUNG.ink,
+                    boxShadow: mine && !failed ? "0 8px 20px -12px rgba(31,94,255,.7)" : "none",
+                    outline: highlightMessageId === m.id ? `3px solid ${RUNG.lime}` : "none",
+                    outlineOffset: 2,
+                  }}
                 >
-                  <s-paragraph>{m.body}</s-paragraph>
-                </s-box>
+                  {m.body}
+                </div>
                 <s-box paddingInline="small" paddingBlockStart="small-300">
                   <s-stack direction="inline" gap="small-200" justifyContent={mine ? "end" : "start"} alignItems="center">
                     {mine ? <s-text color="subdued">{authorLabel(m)} ·</s-text> : null}

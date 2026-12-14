@@ -1,11 +1,13 @@
 import type { HomeData, PendingMessage } from "./types";
-import { count, flowLabel, money, moneyWhole, relative } from "./format";
+import { count, flowLabel, money, relative } from "./format";
 import { ScreenFrame, type ScreenBaseProps } from "./components/ScreenFrame";
-import { StatTile } from "./components/StatTile";
-import { RevenueChart } from "./components/RevenueChart";
+import { StatGrid, StatTile, StatTileSkeletons } from "./components/StatTile";
+import { HomeHero } from "./components/HomeHero";
+import { RevenueChart, RevenueLegend } from "./components/RevenueChart";
+import { FONT, RUNG, card, eyebrow } from "./components/brand";
 import { ConversationStatusBadge } from "./components/StatusBadge";
 import { EmptyState } from "./components/EmptyState";
-import { SkeletonLine, SkeletonRows, SkeletonTiles } from "./components/Skeleton";
+import { SkeletonLine, SkeletonRows } from "./components/Skeleton";
 import { usePending } from "./components/usePending";
 
 export interface HomeScreenProps extends ScreenBaseProps {
@@ -19,11 +21,6 @@ export interface HomeScreenProps extends ScreenBaseProps {
   now?: Date;
 }
 
-const PACING: Record<NonNullable<HomeData["pacing"]>, { label: string; tone: "success" | "info" | "warning" }> = {
-  ahead: { label: "Ahead of target", tone: "success" },
-  on_pace: { label: "On pace", tone: "info" },
-  behind: { label: "Behind target", tone: "warning" },
-};
 
 export function HomeScreen(props: HomeScreenProps) {
   const { shop, data, loading, pendingPreview, onApprove, onNavigate, onOpenConversation, now } = props;
@@ -33,54 +30,34 @@ export function HomeScreen(props: HomeScreenProps) {
 
   return (
     <ScreenFrame base={props} heading="Home">
-      {/* Hero */}
-      <s-section>
-        {loading || !data ? (
-          <s-stack gap="small"><SkeletonLine width="30%" /><SkeletonLine width="45%" height="36px" /><SkeletonLine width="100%" height="8px" /></s-stack>
-        ) : (
-          <s-stack gap="small">
-            <s-stack direction="inline" justifyContent="space-between" alignItems="center">
-              <s-text color="subdued">Added this month</s-text>
-              {data.pacing && target ? <s-badge tone={PACING[data.pacing].tone}>{PACING[data.pacing].label}</s-badge> : null}
-            </s-stack>
-            <s-heading fontSize="large-300">{money(data.addedThisMonthCents)}</s-heading>
-            {target ? (
-              <s-stack gap="small-200">
-                <s-progress
-                  value={Math.min(data.addedThisMonthCents, target)}
-                  max={target}
-                  accessibilityLabel="Progress to monthly target"
-                  tone={data.pacing === "behind" ? "warning" : "success"}
-                />
-                <s-text color="subdued">{`${moneyWhole(data.addedThisMonthCents)} of ${moneyWhole(target)} target`}</s-text>
-              </s-stack>
-            ) : null}
-            <s-text color="subdued">{`Yesterday: ${money(data.yesterday.cents)} from ${data.yesterday.orders} order${data.yesterday.orders === 1 ? "" : "s"}`}</s-text>
-          </s-stack>
-        )}
-      </s-section>
+      <HomeHero data={data} loading={loading} targetCents={target} />
 
-      {/* Tiles */}
       {loading || !data ? (
-        <SkeletonTiles count={5} />
+        <StatTileSkeletons count={5} />
       ) : (
-        <s-grid gridTemplateColumns="repeat(auto-fit, minmax(170px, 1fr))" gap="base">
-          <StatTile label="Checkouts won back" value={money(data.tiles.checkoutsWon.cents)} detail={`${count(data.tiles.checkoutsWon.count)} orders`} />
-          <StatTile label="Reorders" value={money(data.tiles.reorders.cents)} detail={`${count(data.tiles.reorders.count)} orders`} />
-          <StatTile label="Payments saved" value={money(data.tiles.paymentsSaved.cents)} detail={`${count(data.tiles.paymentsSaved.count)} orders`} />
-          <StatTile label="Fees this month" value={money(data.tiles.feesThisMonthCents)} detail="One third of Rung orders" />
-          <StatTile label="Free allowance left" value={money(data.tiles.freeAllowanceLeftCents)} />
-        </s-grid>
+        <StatGrid>
+          <StatTile accent="blue" label="Checkouts won back" value={money(data.tiles.checkoutsWon.cents)} detail={`${count(data.tiles.checkoutsWon.count)} orders`} />
+          <StatTile accent="blue" label="Reorders" value={money(data.tiles.reorders.cents)} detail={`${count(data.tiles.reorders.count)} orders`} />
+          <StatTile accent="blue" label="Payments saved" value={money(data.tiles.paymentsSaved.cents)} detail={`${count(data.tiles.paymentsSaved.count)} orders`} />
+          <StatTile accent="ink" label="Fees this month" value={money(data.tiles.feesThisMonthCents)} detail="One third of Rung orders" />
+          <StatTile accent="lime" label="Free allowance left" value={money(data.tiles.freeAllowanceLeftCents)} />
+        </StatGrid>
       )}
 
-      {/* Chart */}
-      <s-section heading="Daily revenue from Rung" subheading={target ? "Last 30 days. Dashed line: pace to your target." : "Last 30 days"}>
-        {loading || !data ? <SkeletonLine height="180px" /> : data.daily.every((d) => d.cents === 0) ? (
+      <div style={{ ...card, padding: "20px 20px 16px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 14 }}>
+          <div>
+            <div style={eyebrow}>Last 30 days</div>
+            <div style={{ fontFamily: FONT.sans, fontSize: 18, fontWeight: 600, letterSpacing: "-0.01em", marginTop: 4, color: RUNG.ink }}>Daily revenue from Rung</div>
+          </div>
+          {data && !loading ? <RevenueLegend showTarget={!!target} /> : null}
+        </div>
+        {loading || !data ? <SkeletonLine height="200px" /> : data.daily.every((d) => d.cents === 0) ? (
           <s-paragraph color="subdued">No Rung orders in the last 30 days yet.</s-paragraph>
         ) : (
           <RevenueChart daily={target ? data.daily : data.daily.map((d) => ({ ...d, targetPaceCents: null }))} />
         )}
-      </s-section>
+      </div>
 
       <s-grid gridTemplateColumns="repeat(auto-fit, minmax(320px, 1fr))" gap="base">
         {/* Needs you */}
