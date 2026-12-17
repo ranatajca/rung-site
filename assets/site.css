@@ -665,3 +665,20 @@ p{margin:0}
 @media (max-width:1000px){.sky.light .scene{height:480px}}
 @media (max-width:640px){.sky.light .scene{height:440px}.sky.light .hero{padding-top:96px}}
 @media (max-height:820px) and (min-width:1001px){.sky.light .hero h1{font-size:clamp(38px,4.6vw,62px)}.sky.light .panel-d{transform:scale(.86);transform-origin:top right}}
+
+/* header actions: Log in + CTA */
+.hact{display:flex;align-items:center;gap:16px}
+.login{color:var(--ink2);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;transition:color .2s}
+.login:hover{color:var(--ink)}
+.on-sky .login{color:rgba(255,255,255,.92)}.on-sky .login:hover{color:#fff}
+.hdr.solid .login{color:var(--ink2)}.hdr.solid .login:hover{color:var(--ink)}
+@media (max-width:520px){.hact{gap:10px}.login{font-size:13.5px}}
+/* three steps on /start */
+.steps3{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px}
+.steps3 li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.steps3 .n{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--blue);font-family:var(--mono);font-size:12px;display:grid;place-items:center}
+.steps3 b{display:block;font-size:15px;color:var(--ink)}
+.steps3 span.d{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.lrn .rowi .st{color:var(--muted)}
+.rep{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink2)}
+.rep .ch{font-family:var(--mono);font-size:10.5px;color:var(--ok)}

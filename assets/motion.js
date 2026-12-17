@@ -116,11 +116,12 @@
     await wait(3200);
   });
   loopCard(c2, async function (instant) {
-    var t = $$(".tg", c2), st = $$(".ost", c2);
-    if (instant) { t.forEach(function (x, i) { if (i < 2) x.classList.add("on"); }); return; }
-    t.forEach(function (x) { x.classList.remove("on"); }); st.forEach(function (s) { s.textContent = "Off"; });
+    var rows = $$(".rowi", c2);
+    function fin(r) { r.classList.add("done"); r.querySelector(".st").textContent = r.getAttribute("data-done") || "Done"; }
+    if (instant) { rows.forEach(fin); return; }
+    rows.forEach(function (r) { r.classList.remove("done"); r.querySelector(".st").textContent = "Waiting"; });
     await wait(600);
-    for (var i = 0; i < t.length - 1; i++) { await wait(900); t[i].classList.add("on"); st[i].textContent = "Approved"; }
+    for (var i = 0; i < rows.length; i++) { await wait(800); fin(rows[i]); }
     await wait(3400);
   });
   loopCard(c3, async function (instant) {
