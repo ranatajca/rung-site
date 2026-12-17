@@ -58,7 +58,7 @@
     var val = $("#heroVal"), bars = $$(".bars i", scene), note = $("#heroNote");
     var NOTES = [
       ["Order recovered", "Checkout finished through a Rung link after one question about delivery."],
-      ["Reorder placed", "Shopper reordered before running out, using a discount you approved."],
+      ["Upsell added", "A shopper added the SPF that pairs with her serum, using an offer you approved."],
       ["Question answered", "Sizing question answered in seconds. The order went through the same evening."]
     ];
     var ADD = [164, 92, 128];
@@ -196,7 +196,7 @@
     { store: "Kettle & Oat", av: "#ffd8a8", shopper: "Priya S.",
       steps: [["Trigger", "Before they run out"], ["Offer check", "Only offers you approved"], ["Message", "Reorder reminder"], ["Checkout link", "Code applied"]],
       msgs: [[2, "out", "Hi Priya, your oat bundle usually lasts about a month. Want your usual? There’s 10% off reorders this week."], [2, "in", "Yes please!"], [3, "out", "Here’s your link with the code applied."]],
-      res: { t: "Order #1311", p: "Oat bundle", d: "Used the RESTOCK10 code you approved", v: "$52", status: "Order placed", cls: "ok" } },
+      res: { t: "Order #1311", p: "Oat bundle", d: "Used the RESTOCK10 code you approved", v: "$52", status: "Coming soon", cls: "soon" }, soon: true },
     { store: "Lumen Skin", av: "#ffc9de", shopper: "Priya S.",
       steps: [["Trigger", "After an order"], ["Offer check", "Only offers you approved"], ["Message", "Suggests what pairs with it"], ["Checkout link", "One tap to add"]],
       msgs: [[2, "out", "Hi Priya, glad your serum arrived! It pairs well with our daily SPF. Want 10% off one?"], [2, "in", "Sure, send it"], [3, "out", "Here’s your link with the code applied."]],
@@ -204,7 +204,7 @@
     { store: "Tallgrass Pet Co.", av: "#d6f5c4", shopper: "Sam K.",
       steps: [["Trigger", "Payment didn’t go through"], ["Message", "A quick heads-up"], ["Link", "Secure page to update payment"], ["Result", "Order paid"]],
       msgs: [[1, "out", "Hi Sam, the payment for your Tallgrass order didn’t go through. Here’s a secure link to update it."], [2, "in", "Oops, new card. Done!"], [3, "out", "All set, your order is on its way."]],
-      res: { t: "Order #3390", p: "Chicken treats, 2 bags", d: "Paid through a Rung link", v: "$41", status: "Payment saved", cls: "ok" } },
+      res: { t: "Order #3390", p: "Chicken treats, 2 bags", d: "Paid through a Rung link", v: "$41", status: "Coming soon", cls: "soon" }, soon: true },
     { store: "Northline", av: "#cfe3ff", shopper: "Alex P.",
       steps: [["Trigger", "Shopper texts a question"], ["Agent", "Answers from your product pages"], ["Checkout link", "Cart ready to go"]],
       msgs: [[0, "in", "Do the trail pants run small? I’m usually a 32"], [1, "out", "They’re true to size, so a 32 is right. Want a cart link in grey?"], [1, "in", "Yes"], [2, "out", "Here you go, 32 in grey."]],
@@ -227,9 +227,10 @@
     async function runFlow(i) {
       var my = ++ftok, f = FLOWS[i];
       ftabs.forEach(function (t, k) { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i ? "true" : "false"); });
-      $("#fxName").textContent = $("#fxFlow").textContent = ftabs[i].textContent;
+      $("#fxName").textContent = $("#fxFlow").textContent = ftabs[i].getAttribute("data-n") || ftabs[i].textContent;
+      var fa = $("#fxAct"); if (fa) { fa.classList.toggle("soonact", !!f.soon); fa.innerHTML = "<i></i>" + (f.soon ? "Coming soon" : "Active"); }
       $("#fxStore").textContent = f.store; var av = $("#fxAv"); av.textContent = f.store[0]; av.style.background = f.av;
-      $("#fxShopper").textContent = f.shopper; $("#fxReplies").textContent = "0"; setStatus("Running", "run");
+      $("#fxShopper").textContent = f.shopper; $("#fxReplies").textContent = "0"; setStatus(f.soon ? "Preview" : "Running", "run");
       fres.classList.remove("show"); fth.innerHTML = "";
       var els = renderSteps(f), replies = 0;
       var add = function (cls, txt) { var d = document.createElement("div"); d.className = "b " + cls; d.textContent = txt; fth.appendChild(d); };
@@ -272,7 +273,7 @@
     };
     if (RM) go(); else whenVisible(dash, go, { once: true, threshold: 0.3 });
     var FEED = [
-      ["Maya R.", "Asked about refills, got her link", "Reorder", "", "#ffd8a8"],
+      ["Maya R.", "Asked what pairs with her serum, got her link", "Upsell", "", "#ffd8a8"],
       ["Dev P.", "Finished checkout after a shipping question", "Recovered", "g", "#cfe3ff"],
       ["Ana L.", "Wants to change her order address", "With team", "a", "#ffc9de"],
       ["Chris T.", "Thanks! Ordering the bigger bag now", "Recovered", "g", "#d6f5c4"],

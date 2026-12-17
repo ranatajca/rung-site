@@ -684,3 +684,10 @@ p{margin:0}
 .rep .ch{font-family:var(--mono);font-size:10.5px;color:var(--ok)}
 
 .flow .sub.fee{margin-top:-6px;margin-bottom:18px;font-size:14px;color:var(--ink2)}
+
+/* coming-soon badges + pricing billing line */
+.soon.sm{font-size:9px;padding:3px 7px;margin-left:6px;vertical-align:middle;letter-spacing:.06em}
+.ftab .soon.sm{margin-left:6px}
+.act.soonact{color:#6b6f7a}.act.soonact i{background:#c9ccd4;box-shadow:none}
+.st.soon{color:#6b6f7a}.st.soon i{background:#c9ccd4}
+.price .feel{font-size:15px;opacity:.92;margin-top:4px}
